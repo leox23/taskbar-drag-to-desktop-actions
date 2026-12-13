@@ -16,7 +16,7 @@ Histórico:
 
 | Versión | Qué cambió |
 |---|---|
-| 1.0.0 | Primera publicación. Mismo código que 0.14.3 |
+| 1.0.0 | Primera publicación. Cambios de la revisión automática de Windhawk sobre 0.14.3: un clic sobre una ventana que tapa la barra (pantalla completa, ventana siempre encima) se ignora; **Terminar proceso** salta las apps de la Tienda (su marco es de `ApplicationFrameHost.exe`, que aloja todas); el hilo del hook crea su cola antes de que `Wh_ModInit` vuelva y `Wh_ModUninit` lo espera sin límite, igual que a los hilos de trabajo; el mensaje al `MSTaskListWClass` es `RegisterWindowMessage` en vez de `WM_APP + 0x2d1`; la jump list solo usa la búsqueda de la vtable (sin el hook de `ShowJumpView` ni el `this` de un clic derecho); ajustes atómicos; hasta 64 ventanas por grupo; sin prefijo `[diag]` en el log |
 | 0.1.0 | Versión inicial: arrastre izquierdo = nueva instancia |
 | 0.2.0 | Acción configurable por botón (izquierdo, derecho, central) |
 | 0.2.1 | Diagnóstico del gesto |
@@ -53,6 +53,9 @@ Histórico:
 ## Configuración necesaria
 
 - **Windows 11** con la barra de tareas abajo. Probado en 25H2 (compilación 26200).
+- Solo reacciona la barra del **monitor principal**; las de otros monitores no se vigilan.
+- **Terminar proceso** salta las apps de la Tienda (Configuración, Calculadora…): su marco es de `ApplicationFrameHost.exe`, que aloja todas, y terminarlo las cerraría todas.
+- Un clic sobre una ventana que tapa la barra (vídeo o juego en pantalla completa, ventana siempre encima) se ignora.
 - Las acciones **«... todos los elementos agrupados»** y **Alinear alfabéticamente** necesitan los botones combinados: Configuración → Personalización → Barra de tareas → Comportamientos de la barra de tareas → **Combinar botones de la barra de tareas y ocultar etiquetas** → **Siempre**. Con **Nunca**, cada ventana tiene su propio botón: esas acciones solo afectan a esa ventana y Alinear no tiene nada que ordenar.
 - Las ventanas de apps abiertas **como administrador** no se pueden minimizar, maximizar, restaurar, cerrar ni terminar desde Explorer: el mod lo registra (`refused (elevated window?)`) y las salta.
 - En Windhawk, los ajustes salen en español si Windhawk está en español (traducción `es-ES`); si no, en inglés.
@@ -91,7 +94,7 @@ Símbolos comprobados contra el PDB público de Windows 11 25H2 (build 26200):
 | `CTaskBtnGroup::GetLocation` | rectángulo del botón (caché, búsqueda por posición y punto de lanzamiento) |
 | `CTaskBtnGroup::GetGroup / GetNumItems / GetTaskItem` | recorrer el grupo |
 | `CWindowTaskItem::GetWindow`, `CImmersiveTaskItem::GetWindow` | ventana de cada elemento |
-| `CTaskListWnd::ShowJumpView` (opcional, hook de paso) | guardar el `this` de un clic derecho real y abrir la jump list (acción `jumpList`) |
+| `CTaskListWnd::ShowJumpView` (opcional) | abrir la jump list (acción `jumpList`) |
 
 ## Acciones configurables
 
@@ -99,11 +102,11 @@ Botón izquierdo:
 
 | Acción | Qué hace |
 |---|---|
-| Jump list | abre la jump list del botón con `CTaskListWnd::ShowJumpView`. Su `this` es la parte `ITaskListUI` del objeto: se busca su vtable dentro del objeto del `v_WndProc` (en 25H2 está en +0x28); si no se encuentra, se usa el `this` de un clic derecho real y, sin él, no se ejecuta |
+| Jump list | abre la jump list del botón con `CTaskListWnd::ShowJumpView`. Su `this` es la parte `ITaskListUI` del objeto: se busca su vtable dentro del objeto del `v_WndProc` (en 25H2 está en +0x28); si no se encuentra, no se ejecuta |
 | Deshabilitado | no hace nada (el arrastre se comporta como en Windows) |
 | Nueva instancia | lanza otra instancia (como clic central) |
 | Cerrar | `WM_CLOSE` solo a la ventana del grupo usada más recientemente |
-| Terminar proceso | mata los procesos de las ventanas del grupo desde un hilo aparte, 100 ms después de salir del hilo de la barra |
+| Terminar proceso | mata los procesos de las ventanas del grupo desde un hilo aparte, 100 ms después de salir del hilo de la barra; salta las apps de la Tienda |
 | Minimizar todos los elementos agrupados | `SC_MINIMIZE` a todas las ventanas del grupo |
 | Cerrar todos los elementos agrupados | `WM_CLOSE` a todas las ventanas del grupo |
 | Maximizar todos los elementos agrupados | `SC_MAXIMIZE` a todas las ventanas del grupo |
