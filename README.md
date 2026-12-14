@@ -2,6 +2,8 @@
 
 A [Windhawk](https://windhawk.net) mod for Windows 11. Drag a taskbar button towards the desktop with the **left mouse button** and the mod runs the action you pick, as soon as the pointer leaves the taskbar. On Windows 11 that drag does nothing by default.
 
+![Dragging a taskbar button to the desktop opens a new window](demo.gif)
+
 [Español](README.es.md)
 
 - **Mod id:** `taskbar-drag-to-desktop-actions`

@@ -2,6 +2,8 @@
 
 Mod de Windhawk para Windows 11: al arrastrar un botón de la barra de tareas hacia el escritorio con el **botón izquierdo**, ejecuta la acción que elijas.
 
+![Arrastrar un botón de la barra al escritorio abre una ventana nueva](demo.gif)
+
 [English](README.md)
 
 - **id:** `taskbar-drag-to-desktop-actions`
